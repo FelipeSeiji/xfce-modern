@@ -1,0 +1,53 @@
+/* XFCE - painel de desbloqueio */
+#login_window.keycap {
+ background: transparent;
+ border: none;
+ box-shadow: none;
+ padding: 22px;
+ color: white;
+}
+#login_window #content_frame, #login_window #buttonbox_frame, #login_window frame > border {
+ background: transparent; border: none; box-shadow: none;
+}
+#login_window #content_frame label {color: #f3fbff; font-weight: 600; text-shadow: none; margin-bottom: 12px; font-size: 18px;}
+#login_window #user_image_border {opacity: 0; margin-right: -98px;}
+#login_window #prompt_entry {
+ min-width: 280px; padding: 0 16px; min-height: 52px;
+ background: #0e1923; color: #f6fcff; caret-color: #c2acff;
+ border: 1px solid #415561; border-radius: 26px;
+ box-shadow: inset 0 2px 4px rgba(0,0,0,0.16);
+ transition: border-color 200ms ease, box-shadow 240ms ease, background-color 200ms ease;
+}
+#login_window #prompt_entry placeholder {color: #afc2cf;}
+#login_window #prompt_entry:hover {border-color: #739899;}
+#login_window #prompt_entry:focus {
+ background-color: #101029; border-color: #ac9aff;
+ box-shadow: 0 0 0 3px rgba(145,107,255,0.25), 0 3px 14px rgba(0,0,0,0.15);
+}
+#login_window #greeter_infobar, #login_window #greeter_infobar * {
+ background: transparent; box-shadow: none; border: none; padding: 0; min-height: 0;
+ color: #ffdfad; text-shadow: none;
+}
+#login_window #buttonbox_frame {margin-top: 4px;}
+#login_window button {
+ background: rgba(188,222,244,0.065); color: #dfecf5;
+ border: 1px solid rgba(196,226,255,0.16); border-radius: 24px;
+ padding: 0 20px; min-height: 48px; margin: 0 2px;
+ text-shadow: none; box-shadow: none;
+ transition: background-color 170ms ease, border-color 170ms ease, box-shadow 200ms ease, color 160ms ease;
+}
+#login_window button label {color: inherit; text-shadow: none;}
+#login_window button:hover, #login_window button:focus {
+ background-color: #493a81; border-color: #577482; color: white; box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+#login_window button:active {background-color: #16242e; box-shadow: inset 0 2px 5px rgba(0,0,0,0.3);}
+#login_window #login_button {
+ background: linear-gradient(110deg,rgba(157,70,255,0.93),rgba(53,103,255,0.38)) #3181ff;
+ border-color: #9e97ff; color: white; font-weight: bold; box-shadow: 0 4px 16px rgba(112,77,255,0.45);
+}
+#login_window #login_button:hover, #login_window #login_button:focus {
+ background-color: #46dcff; box-shadow: 0 3px 20px rgba(84,177,255,0.75);
+}
+#login_window #login_button:active {background-color: #28257d; box-shadow: inset 0 2px 5px rgba(0,0,0,0.3);}
+#login_window button:disabled {opacity: 0.58;}
+/* fim bloqueio */

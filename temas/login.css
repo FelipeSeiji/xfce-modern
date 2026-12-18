@@ -1,0 +1,13 @@
+@import url("file:///usr/share/themes/Mint-Y-Dark-Purple/gtk-3.0/gtk.css");
+entry {
+ background: #101029;
+ color: #f6fcff;
+ caret-color: #c2acff;
+ border: 1px solid #8374bd;
+ border-radius: 24px;
+ transition: border-color 200ms ease, box-shadow 240ms ease;
+}
+entry:focus {border-color: #ac9aff; box-shadow: 0 0 0 3px rgba(145,107,255,0.25);}
+button {border-radius: 22px; transition: background-color 180ms ease;}
+button.suggested-action {background: linear-gradient(110deg,#993ffd,#3181ff); color: white;}
+button.suggested-action:hover {background: linear-gradient(110deg,#b272ff,#4fafff);}
