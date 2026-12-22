@@ -1,5 +1,38 @@
 # XFCE Modern
 
+Escolha como organizar suas janelas no XFCE em X11.
+
+- **Com XFWM4**, use o [seletor de encaixe](#encaixe-com-xfwm4) para distribuir janelas com o mouse ou o teclado.
+- **Com Bspwm**, explore o [perfil de janelas flutuantes](#perfil-bspwm) com barra Tint2, menu Rofi e efeitos adaptativos.
+
+## Perfil Bspwm
+
+O **Tint2** aparece ao levar o ponteiro à borda inferior, inclusive com janelas maximizadas. O **Rofi** organiza os aplicativos em ordem alfabética e aceita rolagem horizontal e vertical. O **Picom** alterna os efeitos conforme a fonte de energia. O **i3lock-color** bloqueia a sessão e o LightDM continua responsável pelo login.
+
+| Atalho | Ação |
+| --- | --- |
+| Super | Abrir o Rofi com o xcape configurado |
+| Super + ← ou → | Encaixar a janela em metade da tela |
+| Alt + F9 | Minimizar |
+| Alt + F10 | Maximizar ou restaurar |
+| Alt + F4 | Fechar a janela |
+
+### Preparar uma cópia para revisão
+
+Em uma sessão gráfica, execute na raiz do repositório e escolha uma pasta de destino que ainda não exista.
+
+~~~sh
+/usr/bin/python3 bspwm/preparar.py "$HOME/perfil-bspwm-revisao"
+~~~
+
+O script gera os ícones e compila os controles de janela e de rolagem em uma pasta separada. A sessão atual permanece intacta. Os instaladores da raiz não ativam o Bspwm.
+
+O perfil foi preparado no Linux Mint 22.3. Confira os identificadores da bateria, da alimentação e da tela antes de usar os scripts de energia em outro computador.
+
+Consulte o [guia do Bspwm](bspwm/README.md) para instalar as dependências, configurar os serviços e testar o bloqueio de tela. A preparação foi testada em uma pasta temporária. A restauração completa em uma instalação limpa ainda aguarda validação.
+
+## Encaixe com XFWM4
+
 Organize janelas no XFCE arrastando a barra de título até o centro da borda superior. Passe o ponteiro sobre uma divisão para visualizar o espaço e solte para encaixar. Afaste o ponteiro para cancelar.
 
 ![Barra superior com seis opções de organização](docs/topo.png)
@@ -8,7 +41,7 @@ Organize janelas no XFCE arrastando a barra de título até o centro da borda su
 
 ![Menu de encaixe com metades, terços e quadrantes](docs/menu.png)
 
-## Instalação
+## Instalação do seletor para XFWM4
 
 Para **XFCE com XFWM4 em X11**. A prévia translúcida requer composição. O encaixe funciona com o compositor padrão do XFCE. Ambientes Wayland não são compatíveis.
 
