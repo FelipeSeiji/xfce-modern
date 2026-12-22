@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Aplicativos
+Comment=Buscar aplicativos
+Icon=linuxmint-logo-filled-badge
+Exec=@HOME@/.local/bin/menu-rofi
+Terminal=false
+StartupNotify=false

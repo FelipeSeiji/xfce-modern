@@ -1,0 +1,8 @@
+#!/bin/sh
+base="$HOME/.local/opt/picom-13"
+export LD_LIBRARY_PATH="$base/lib/x86_64-linux-gnu"
+config=janelas.conf
+if [ "$(cat /sys/class/power_supply/ACAD/online)" = 0 ]; then
+    config=bateria-nitro.conf
+fi
+exec "$base/bin/picom" --config "$HOME/.config/picom/$config" "$@"

@@ -1,0 +1,2 @@
+# Controles de janela GTK na sessão X11 com bspwm
+export GTK_CSD=1

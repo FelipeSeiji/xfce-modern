@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Bloqueio automático i3lock-color
+Exec=/usr/bin/systemctl --user start i3color-auto.service
+OnlyShowIn=XFCE;

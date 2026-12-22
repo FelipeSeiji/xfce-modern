@@ -1,0 +1,9 @@
+#!/bin/sh
+read -r charge </sys/class/power_supply/BAT1/capacity || exit 1
+read -r status </sys/class/power_supply/BAT1/status
+suffix=
+[ "$status" = Charging ] && suffix=-charging
+base="$HOME/.config/tint2/icons/battery-level-$(((charge+5)/10*10))"
+icon="$base$suffix.png"
+[ -f "$icon" ] || icon="$base.png"
+printf '%s\n\n' "$icon"

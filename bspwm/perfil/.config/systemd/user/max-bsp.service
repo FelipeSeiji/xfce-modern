@@ -1,0 +1,9 @@
+[Unit]
+Description=Maximizar e restaurar janelas no Bspwm
+BindsTo=gerenciador-bsp.service
+After=gerenciador-bsp.service
+[Service]
+ExecStart=%h/.local/bin/max-bsp
+Restart=on-failure
+[Install]
+WantedBy=gerenciador-bsp.service

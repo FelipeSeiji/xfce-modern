@@ -1,0 +1,8 @@
+#!/bin/sh
+systemctl --user import-environment DISPLAY XAUTHORITY
+if systemctl --user start barra-tint2.service; then
+ sleep 1
+ systemctl --user is-active --quiet barra-tint2.service && exit 0
+fi
+systemctl --user stop barra-tint2.service
+exec /usr/bin/xfce4-panel

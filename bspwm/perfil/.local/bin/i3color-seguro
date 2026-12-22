@@ -1,0 +1,2 @@
+#!/bin/sh
+"$HOME/.local/bin/bloquear-i3color" || exec /usr/bin/xfce4-screensaver-command --lock

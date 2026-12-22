@@ -1,0 +1,10 @@
+#!/bin/bash
+set -eu
+d="$HOME/.local/opt/i3lock-color"
+size=$(xdpyinfo | awk '/dimensions:/{print $2;exit}')
+bg="$d/$size.png"
+if [[ ! -s "$bg" ]]; then
+ umask 077
+ /usr/bin/python3 "$d/fundo.py" "$size" "$bg"
+fi
+exec "$d/i3lock-color" --pointer=win -i "$bg" --indicator --radius=63 --ring-width=4 --ind-pos='x+w/2:y+h/2+56' --inside-color=202328ff --ring-color=8abf6aff --keyhl-color=ffffffff --line-uses-inside --insidever-color=202328ff --insidewrong-color=202328ff --ringver-color=8abf6aff --ringwrong-color=ef726cff --verif-text='Verificando' --wrong-text='Tente de novo' --verif-color=ffffffff --wrong-color=ffffffff --verif-size=15 --wrong-size=14 --noinput-text='Senha' "$@"

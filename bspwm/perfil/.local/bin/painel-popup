@@ -1,0 +1,106 @@
+#!/usr/bin/python3
+import sys,os,subprocess as sp,sqlite3,gi,fcntl,html,re
+from pathlib import Path
+gi.require_version('Gtk','3.0')
+gi.require_version('Wnck','3.0')
+from gi.repository import Gtk,Gdk,GLib,Wnck,Pango
+mode=sys.argv[1]
+lock=open(os.environ['XDG_RUNTIME_DIR']+'/menu-tint.lock','w')
+try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+except BlockingIOError:sys.exit()
+home=Path.home()
+display=Gdk.Display.get_default();seat=display.get_default_seat()
+_,px,py=seat.get_pointer().get_position()
+a=display.get_monitor_at_point(px,py).get_geometry()
+win=Gtk.Window(type=Gtk.WindowType.POPUP)
+win.set_title('Painel • '+mode)
+win.set_name('painel')
+win.set_resizable(False)
+css=Gtk.CssProvider()
+css.load_from_data(b'#painel {background:#1b1e24;color:#f3f5f8;border:1px solid #485160;} #painel button {border-radius:8px;padding:6px 10px;} #painel button:hover {background:#36485d;} #titulo {font-weight:bold;font-size:12pt;}')
+Gtk.StyleContext.add_provider_for_screen(win.get_screen(),css,800)
+box=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=8,margin=14)
+box.set_size_request(300,-1);win.add(box)
+def close(*_):
+ seat.ungrab();win.hide();Gtk.main_quit()
+def go(*cmd):
+ close();sp.Popen(cmd,env=dict(os.environ,GTK_CSD='1'),start_new_session=True)
+def button(text,fun,parent=box):
+ b=Gtk.Button(label=text);b.set_relief(Gtk.ReliefStyle.NONE)
+ b.connect('clicked',lambda *_:fun());parent.add(b);return b
+def label(text):
+ l=Gtk.Label(label=text,xalign=0);l.set_ellipsize(Pango.EllipsizeMode.END);l.set_max_width_chars(38);box.add(l);return l
+head=Gtk.Box(spacing=8);box.add(head)
+title=Gtk.Label(label={'data':'Calendário','som':'Volume','avisos':'Notificações','barra':'Janelas','energia':'Bateria'}[mode],xalign=0)
+title.set_name('titulo');head.pack_start(title,True,True,0)
+button('✕',close,head).set_tooltip_text('Fechar (Esc)')
+box.add(Gtk.Separator())
+if mode=='data':
+ cal=Gtk.Calendar();box.add(cal)
+ cal.connect('day-selected-double-click',close)
+elif mode=='som':
+ def vol():return sp.getoutput('wpctl get-volume @DEFAULT_AUDIO_SINK@')
+ value=vol()
+ scale=Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL,0,100,1)
+ scale.set_value(float(value.split()[1])*100 if value.startswith('Volume:') else 0)
+ scale.set_digits(0);scale.connect('format-value',lambda _,v:f'{v:.0f}%')
+ scale.connect('value-changed',lambda s:sp.run(['wpctl','set-volume','@DEFAULT_AUDIO_SINK@',f'{s.get_value():.0f}%']))
+ box.add(scale)
+ def mute():
+  sp.run(['wpctl','set-mute','@DEFAULT_AUDIO_SINK@','toggle'])
+  m.set_label('Ativar som' if 'MUTED' in vol() else 'Silenciar')
+ m=button('Ativar som' if 'MUTED' in value else 'Silenciar',mute)
+ button('Configurações de áudio',lambda:go('pavucontrol'))
+elif mode=='avisos':
+ try:
+  db=sqlite3.connect((home/'.cache/xfce4/notifyd/log.sqlite').as_uri()+'?mode=ro',uri=True,timeout=.2)
+  rows=db.execute('SELECT app_name,summary FROM notifications ORDER BY timestamp DESC LIMIT 6').fetchall()
+  db.close()
+  if not rows:label('Nenhuma notificação recente')
+  for name,msg in rows:label((name or '')+'  ·  '+html.unescape(re.sub('<[^>]*>','',msg or '')))
+ except sqlite3.Error:label('Histórico indisponível')
+ button('Configurar notificações',lambda:go('xfce4-notifyd-config'))
+elif mode=='energia':
+ charge=(Path('/sys/class/power_supply/BAT1/capacity').read_text().strip())
+ label('Carga atual   '+charge+'%')
+ button('Configurações de energia',lambda:go('xfce4-power-manager-settings'))
+else:
+ screen=Wnck.Screen.get_default();screen.force_update()
+ windows=[w for w in screen.get_windows() if not w.is_skip_tasklist() and w.is_on_workspace(screen.get_active_workspace())]
+ def action(n,what):
+  if what=='close':go('bspc','node',n,'-c');return
+  if what=='hide':go('bspc','node',n,'-g','hidden=on');return
+  sp.run(['bspc','node',n,'-g','hidden=off','-f'])
+  if what=='toggle':go(str(home/'.local/bin/janela-bsp'),'toggle',n)
+  else:close()
+ scroll=Gtk.ScrolledWindow()
+ scroll.set_policy(Gtk.PolicyType.NEVER,Gtk.PolicyType.AUTOMATIC)
+ scroll.set_min_content_height(min(390,46*len(windows)))
+ entries=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=2)
+ scroll.add(entries)
+ if windows:box.add(scroll)
+ for w in windows:
+  n=hex(w.get_xid()); row=Gtk.Box(spacing=3);entries.add(row)
+  app=button(w.get_class_group_name() or w.get_name(),lambda n=n:action(n,'open'),row)
+  app.set_tooltip_text(w.get_name());app.set_hexpand(True)
+  app.get_child().set_max_width_chars(20);app.get_child().set_ellipsize(Pango.EllipsizeMode.END)
+  for icon,what,hint in [('−','hide','Minimizar'),('□','toggle','Maximizar ou restaurar'),('✕','close','Fechar janela')]:
+   button(icon,lambda n=n,k=what:action(n,k),row).set_tooltip_text(hint)
+ button('Mostrar ou restaurar área de trabalho',lambda:go(str(home/'.local/bin/janela-bsp'),'desktop'))
+ button('Gerenciador de tarefas',lambda:go('xfce4-taskmanager'))
+def outside(_,e):
+ x,y=win.get_position();w,h=win.get_size()
+ if not(x<=e.x_root<x+w and y<=e.y_root<y+h):close();return True
+ return False
+win.add_events(Gdk.EventMask.BUTTON_PRESS_MASK)
+win.connect('button-press-event',outside)
+win.connect('key-press-event',lambda _,e:close() if e.keyval==Gdk.KEY_Escape else False)
+win.connect('delete-event',close)
+win.show_all()
+def position():
+ w,h=win.get_size()
+ win.move(max(a.x+8,min(px-w//2,a.x+a.width-w-8)),a.y+a.height-42-h)
+position()
+GLib.idle_add(position)
+if seat.grab(win.get_window(),Gdk.SeatCapabilities.POINTER|Gdk.SeatCapabilities.KEYBOARD,True,None,None,None,None)!=Gdk.GrabStatus.SUCCESS:sys.exit(1)
+Gtk.main()

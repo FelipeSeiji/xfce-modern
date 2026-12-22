@@ -1,0 +1,5 @@
+[Unit]
+Description=Recuperar XFWM4
+Conflicts=gerenciador-bsp.service teclas-bsp.service
+[Service]
+ExecStart=/usr/bin/xfwm4 --replace --compositor=off

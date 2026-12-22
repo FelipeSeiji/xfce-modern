@@ -1,0 +1,44 @@
+* {
+ font: "Ubuntu 11";
+ background-color: transparent;
+ text-color: #f1f4fa;
+ margin: 0; padding: 0; spacing: 0; border: 0;
+}
+window {
+ location: south; anchor: south; y-offset: -48px;
+ width: 820px; background-color: #15191ff7;
+ border: 1px; border-color: #444b55; border-radius: 22px;
+}
+mainbox { padding: 22px 24px 18px; spacing: 16px; children: [inputbar,listview,box-footer]; }
+inputbar {
+ children: [icon-search,entry]; margin: 0px 65px;
+ background-color: #2b313c; border-radius: 24px;
+ padding: 13px 20px; spacing: 10px;
+}
+icon-search { expand: false; filename: "system-search";
+ size: 20px; }
+entry {
+ placeholder: "Pesquisar aplicativos";
+ placeholder-color: #c2cbd9;
+ horizontal-align: 0.5; vertical-align: 0.5; }
+listview { columns: 5; lines: 3; flow: horizontal; spacing: 6px; fixed-height: true; }
+element { orientation: vertical; padding: 12px 4px; spacing: 9px; border-radius: 15px; children: [element-icon,element-text]; cursor: pointer; }
+element-icon { size: 46px; horizontal-align: 0.5; }
+element-text { horizontal-align: 0.5; font: "Ubuntu 10";
+}
+element selected { background-color: #354e69; }
+box-footer { expand: false; orientation: horizontal; children: [icon-avatar,textbox-user,button-lock,button-reboot,button-power]; spacing: 10px; padding: 16px 4px 0px; border: 1px 0px 0px; border-color: #3a414b; }
+icon-avatar { expand: false; filename: "@HOME@/.face";
+ size: 38px; border-radius: 19px; }
+textbox-user { str: "@NOME@";
+ font: "Ubuntu Bold 11";
+ vertical-align: 0.5; }
+button-lock, button-reboot, button-power { expand: false; cursor: pointer; padding: 0px 15px; vertical-align: 0.5; border-radius: 12px; background-color: #303641; font: "Ubuntu 10";
+}
+button-lock { content: "Bloquear";
+ action: "kb-custom-1"; }
+button-reboot { content: "Reiniciar";
+ action: "kb-custom-3"; }
+button-power { content: "Desligar";
+ action: "kb-custom-4";
+ background-color: #492e35; text-color: #ffbec1; }

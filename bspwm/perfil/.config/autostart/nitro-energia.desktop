@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Energia do Nitro V16
+Comment=Ajusta a tela e o perfil ao conectar ou desconectar o carregador
+Exec=@HOME@/.local/bin/nitro-energia
+OnlyShowIn=XFCE;
+Terminal=false

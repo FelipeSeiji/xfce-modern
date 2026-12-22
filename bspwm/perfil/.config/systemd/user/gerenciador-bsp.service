@@ -1,0 +1,5 @@
+[Unit]
+Description=Bspwm flutuante
+OnFailure=retorno-xfwm.service
+[Service]
+ExecStart=%h/.local/bin/bspwm -c %h/.config/bspwm/bspwmrc

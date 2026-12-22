@@ -1,0 +1,8 @@
+[Unit]
+Description=Barra inferior Tint2
+[Service]
+Environment=LD_LIBRARY_PATH=%h/.local/opt/tint2/lib
+Environment=IMLIB2_LOADER_PATH=%h/.local/opt/tint2/lib/imlib2/loaders
+ExecStart=%h/.local/opt/tint2/bin/tint2 -c %h/.config/tint2/tint2rc
+Restart=on-failure
+RestartSec=2

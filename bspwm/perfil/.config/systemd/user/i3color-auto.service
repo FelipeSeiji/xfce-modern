@@ -1,0 +1,8 @@
+[Unit]
+Description=Bloqueio automático com i3lock-color
+[Service]
+ExecStart=%h/.local/opt/i3lock-color/auto
+Restart=on-failure
+RestartSec=3
+ExecStartPost=%h/.local/opt/i3lock-color/modo false
+ExecStopPost=%h/.local/opt/i3lock-color/modo true

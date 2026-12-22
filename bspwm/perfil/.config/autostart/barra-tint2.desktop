@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Barra de tarefas Tint2
+Comment=Inicia a barra inferior também nas sessões restauradas
+Exec=@HOME@/.local/bin/painel-tint2
+OnlyShowIn=XFCE;
+Terminal=false
+StartupNotify=false

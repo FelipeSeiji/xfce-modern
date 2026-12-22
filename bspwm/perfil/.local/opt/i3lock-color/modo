@@ -1,0 +1,16 @@
+#!/bin/bash
+set -eu
+if [ "$1" = false ]; then
+ for n in {1..30}; do
+   systemd-inhibit --list --no-pager | grep -q 'xss-lock.*sleep.*delay' && break
+   sleep .2
+ done
+ systemd-inhibit --list --no-pager | grep -q 'xss-lock.*sleep.*delay' || exit 1
+fi
+for key in /lock/sleep-activation /saver/idle-activation/enabled; do
+ xfconf-query -c xfce4-screensaver -p "$key" -s "$1"
+done
+if [ "$1" = false ]; then
+ sleep 1
+ xset s 180 300
+fi

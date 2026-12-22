@@ -1,0 +1,28 @@
+#!/bin/bash
+base="$HOME/.local/opt/rofi/usr"
+conf="$HOME/.config/rofi"
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/menu-rofi"
+mkdir -p "$cache" || exit 1
+read -r boot < /proc/sys/kernel/random/boot_id
+versao="$boot-v1"
+IFS=: read -ra dirs <<< "${XDG_DATA_HOME:-$HOME/.local/share}:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+for dir in "${dirs[@]}"; do
+ if [[ ! -f "$cache/$versao" || ! -s "$cache/ids" || ! -s "$cache/lista" || "$conf/lista.py" -nt "$cache/lista" || "$dir/applications" -nt "$cache/lista" ]]; then
+  /usr/bin/python3 "$conf/lista.py" "$cache" || exit 1
+  touch "$cache/$versao"
+  break
+ fi
+done
+index=$(LD_PRELOAD="$HOME/.local/opt/rofi/rolagem.so" LD_LIBRARY_PATH="$base/lib/x86_64-linux-gnu" exec "$base/bin/rofi" -no-config -theme "$conf/iniciar.rasi" -dmenu -no-sort -p Buscar -format i -show-icons -icon-theme Mint-Y-Sand -matching fuzzy -me-select-entry '' -me-accept-entry MousePrimary -ml-row-left ScrollLeft -ml-row-right ScrollRight -ml-row-up ScrollUp -ml-row-down ScrollDown -kb-custom-1 Alt+l -kb-custom-2 Alt+q -kb-custom-3 Alt+r -kb-custom-4 Alt+d "$@" < "$cache/lista")
+code=$?
+case $code in
+ 0) if [[ "$index" =~ ^[0-9]+$ ]]; then
+     mapfile -t ids < "$cache/ids"
+     [[ -n "${ids[index]}" ]] && GTK_CSD=1 exec /usr/bin/gtk-launch "${ids[index]}"
+    fi;;
+ 10) exec /usr/bin/xflock4;;
+ 11) exec xfce4-session-logout;;
+ 12|13)
+  if [[ $code == 12 ]]; then label=Reiniciar; flag=--reboot; else label=Desligar; flag=--halt; fi
+  zenity --question --default-cancel --title="$label" --text="$label o computador? Salve seu trabalho antes de continuar." --ok-label="$label" --cancel-label=Cancelar && exec /usr/bin/xfce4-session-logout "$flag";;
+esac

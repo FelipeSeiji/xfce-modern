@@ -1,0 +1,7 @@
+[Unit]
+Description=Transições de janelas no XFCE
+[Service]
+ExecStartPre=/usr/bin/xfconf-query -c xfwm4 -p /general/use_compositing -s false
+ExecStartPre=/usr/bin/sleep 0.4
+ExecStart=%h/.local/bin/picom-janela
+ExecStopPost=/usr/bin/xfconf-query -c xfwm4 -p /general/use_compositing -s true

@@ -1,0 +1,8 @@
+[Unit]
+Description=Controles de mouse do Bspwm
+BindsTo=gerenciador-bsp.service
+After=gerenciador-bsp.service
+[Service]
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/.local/bin/mouse-bsp
+Restart=on-failure

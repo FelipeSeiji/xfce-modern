@@ -1,0 +1,94 @@
+#!/usr/bin/python3
+import ctypes as c, fcntl, os, subprocess as sp, time, dbus
+from pathlib import Path
+lock=open(('/dev/null' if '--check' in os.sys.argv else os.environ['XDG_RUNTIME_DIR']+'/nitro-energia.lock'),'w')
+try: fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+except BlockingIOError: raise SystemExit
+x=c.CDLL('libX11.so.6')
+ss=c.CDLL('libXss.so.1')
+x.XOpenDisplay.restype=c.c_void_p
+d=c.c_void_p(x.XOpenDisplay(None))
+if not d: raise SystemExit(1)
+root=x.XDefaultRootWindow(d)
+class Info(c.Structure):
+    _fields_=[('window',c.c_ulong),('state',c.c_int),('kind',c.c_int),('until',c.c_ulong),('idle',c.c_ulong),('mask',c.c_ulong)]
+info=Info()
+def idle():
+    if not ss.XScreenSaverQueryInfo(d,root,c.byref(info)): return 0
+    return info.idle/1000
+def ac():
+    return int(Path('/sys/class/power_supply/ACAD/online').read_text())
+def output(*args):
+    return sp.check_output(args,text=True,timeout=6).strip()
+def rate():
+    internal=False
+    for line in output('xrandr','--current').splitlines():
+        if line and not line[0].isspace(): internal=line.startswith('eDP-1 connected ')
+        elif internal and line.strip().startswith('1920x1200 '):
+            return next((int(float(s.rstrip('*+'))) for s in line.split() if '*' in s),None)
+def allowed():
+    if '/presentation-mode' in output('xfconf-query','-c','xfce4-power-manager','-lv') and output('xfconf-query','-c','xfce4-power-manager','-p','/xfce4-power-manager/presentation-mode')=='true': return False
+    session=dbus.SessionBus()
+    pm=session.get_object('org.freedesktop.PowerManagement','/org/freedesktop/PowerManagement/Inhibit')
+    if pm.HasInhibit(dbus_interface='org.freedesktop.PowerManagement.Inhibit'): return False
+    saver=session.get_object('org.xfce.ScreenSaver','/org/xfce/ScreenSaver')
+    if saver.GetInhibitors(dbus_interface='org.xfce.ScreenSaver'): return False
+    login=dbus.SystemBus().get_object('org.freedesktop.login1','/org/freedesktop/login1')
+    return not any(mode.startswith('block') and {'sleep','idle'}.intersection(what.split(':')) for what,who,why,mode,uid,pid in login.ListInhibitors(dbus_interface='org.freedesktop.login1.Manager'))
+if '--check' in os.sys.argv:
+    print(ac(),rate(),idle(),allowed())
+    raise SystemExit
+def monitor_ac():
+    try:
+        import pyudev
+        monitor=pyudev.Monitor.from_netlink(pyudev.Context())
+        monitor.filter_by(subsystem="power_supply")
+        monitor.start()
+        return monitor
+    except (ImportError,OSError):
+        return None
+
+def refresh(mains):
+    target=(60,165)[mains]
+    if rate() in (None,target) or ac()!=mains:
+        return
+    output("xrandr","--current","--output","eDP-1","--mode","1920x1200","--rate",str(target))
+
+def sync_picom(mains):
+    unit='janelas-fluidas.service'
+    pid=output('systemctl','--user','show','-p','MainPID','--value',unit)
+    if not pid.isdigit() or int(pid)==0: return
+    args=Path('/proc',pid,'cmdline').read_bytes().split(bytes([0]))
+    names=[os.fsencode(Path.home()/'.config/picom'/n) for n in ('bateria-nitro.conf','janelas.conf')]
+    if names[1-mains] in args and ac()==mains:
+        output('systemctl','--user','try-restart',unit)
+
+monitor=monitor_ac()
+last=None
+check=0
+armed=False
+while True:
+    try:
+        mains=ac()
+        now=time.monotonic()
+        inactive=idle()
+        if mains: armed=False
+        elif inactive<600: armed=True
+        if mains!=last or now>=check:
+            profile=('power-saver','balanced')[mains]
+            if output('powerprofilesctl','get')!=profile: output('powerprofilesctl','set',profile)
+            refresh(mains)
+            sync_picom(mains)
+            last=mains
+            check=now+30
+        if not mains and armed and inactive>=600 and allowed() and ac()==0 and idle()>=600:
+            armed=False
+            output('systemctl','suspend')
+    except Exception as err: print(err,flush=True)
+    if monitor is None:
+        time.sleep(1)
+    else:
+        try:
+            monitor.poll(timeout=5)
+        except OSError:
+            monitor=None

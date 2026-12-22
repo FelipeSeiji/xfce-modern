@@ -1,0 +1,18 @@
+[Desktop Entry]
+Version=1.0
+Name=WhatsApp
+Comment=WhatsApp Web
+Exec=/usr/bin/firefox --new-window https://web.whatsapp.com/
+Terminal=false
+X-MultipleArgs=false
+Type=Application
+Icon=whatsapp
+Categories=GTK;Network;
+MimeType=text/html;text/xml;application/xhtml_xml;
+StartupNotify=true
+X-WebApp-Browser=Firefox
+X-WebApp-URL=https://web.whatsapp.com/
+X-WebApp-CustomParameters=
+X-WebApp-Navbar=true
+X-WebApp-PrivateWindow=false
+X-WebApp-Isolated=false

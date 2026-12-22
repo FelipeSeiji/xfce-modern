@@ -1,0 +1,8 @@
+#!/bin/bash
+set -eu
+d=$HOME/.local/opt/i3lock-color
+sid=$(loginctl show-user "$USER" -p Display --value)
+test -n "$sid"
+test "$(loginctl show-session "$sid" -p Type --value)" = x11
+export LD_LIBRARY_PATH="$d/lib"
+exec "$d/xss-lock" -s "$sid" -l -- "$HOME/.local/bin/bloquear-i3color" -n

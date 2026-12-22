@@ -1,0 +1,43 @@
+#!/usr/bin/python3
+import subprocess as s,os,time,re,dbus,sys
+from pathlib import Path
+os.environ['PATH']=str(Path.home()/'.local/bin')+':'+os.environ['PATH']
+def call(*a):return s.run(a,stdout=s.PIPE,stderr=s.DEVNULL,text=True).stdout.strip()
+def wm():return call('wmctrl','-m').splitlines()[:1]
+def start(name):s.run(['systemctl','--user','start',name],check=True)
+def run():
+ if wm()==['Name: bspwm']:
+  start('teclas-bsp');return
+ if wm()==['Name: Xfwm4']:
+  bus=dbus.SessionBus()
+  root='/org/xfce/SessionClients'
+  def obj(path):return bus.get_object('org.xfce.SessionManager',path)
+  for name in re.findall('<node name="([^"]+)"',str(obj(root).Introspect(dbus_interface='org.freedesktop.DBus.Introspectable'))):
+   cli=dbus.Interface(obj(root+'/'+name),'org.xfce.Session.Client')
+   if cli.GetSmProperties(['Program']).get('Program')=='xfwm4':
+    cli.SetSmProperties({'RestartStyleHint':dbus.Byte(3)})
+    cli.Terminate()
+    break
+  else:
+   pid=call('pgrep','-u',str(os.getuid()),'-x','xfwm4')
+   if pid.isdigit():os.kill(int(pid),15)
+  for i in range(40):
+   if not call('pgrep','-u',str(os.getuid()),'-x','xfwm4'):break
+   time.sleep(.1)
+ if not call('pgrep','-u',str(os.getuid()),'-x','xfwm4'):
+  start('gerenciador-bsp')
+  for i in range(40):
+   time.sleep(.15)
+   if wm()==['Name: bspwm'] and len(call('bspc','query','-D').split())>=4:
+    start('teclas-bsp')
+    for n in call('bspc','query','-N','-n','.window.!hidden').split():
+     if '_NET_WM_STATE_HIDDEN' in call('xprop','-id',n,'_NET_WM_STATE'):
+      call('bspc','node',n,'-g','hidden=on')
+      call('bspc','node',n,'-g','hidden=off')
+    return
+ raise RuntimeError('Não foi possível ativar o Bspwm')
+try:run()
+except Exception:
+ s.run(['systemctl','--user','stop','teclas-bsp','gerenciador-bsp'])
+ if not call('pgrep','-u',str(os.getuid()),'-x','xfwm4'):start('retorno-xfwm')
+ raise

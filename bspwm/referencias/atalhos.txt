@@ -1,0 +1,7 @@
+/commands/custom/<Primary><Alt>Delete      xflock4
+/commands/custom/<Primary><Alt>l           /usr/bin/xflock4
+/commands/custom/<Primary><Alt>space       @HOME@/.local/bin/menu-rofi
+/commands/custom/<Super>Down               @HOME@/.local/bin/organizar-janelas-xfce down
+/commands/custom/<Super>Up                 @HOME@/.local/bin/organizar-janelas-xfce up
+/commands/custom/<Super>l                  /usr/bin/xflock4
+/commands/custom/<Super>z                  @HOME@/.local/bin/organizar-janelas-xfce

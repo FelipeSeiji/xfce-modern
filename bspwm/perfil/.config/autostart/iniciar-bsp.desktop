@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Bspwm flutuante
+Type=Application
+Exec=@HOME@/.local/bin/iniciar-bsp
+OnlyShowIn=XFCE;
+Terminal=false
+StartupNotify=false

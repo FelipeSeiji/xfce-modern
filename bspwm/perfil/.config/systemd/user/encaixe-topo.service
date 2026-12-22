@@ -1,0 +1,8 @@
+[Unit]
+Description=Encaixe de janelas no topo do XFCE
+StartLimitIntervalSec=60
+StartLimitBurst=5
+[Service]
+ExecStart=%h/.local/bin/encaixe-topo
+Restart=on-failure
+RestartSec=2

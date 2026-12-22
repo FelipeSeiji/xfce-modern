@@ -1,0 +1,26 @@
+#!/bin/bash
+set -eu
+tmp=$(mktemp -d)
+trap 'kill "${pid:-99999999}" 2>/dev/null || true; rm -rf "$tmp"' EXIT
+touch "$tmp/auth"
+xauth -f "$tmp/auth" add :183 . "$(mcookie)"
+Xephyr :183 -noreset -screen 960x600 -nolisten tcp -auth "$tmp/auth" -title "Teste de bloqueio — @NOME@" >"$tmp/xlog" 2>&1 &
+pid=$!
+sleep .6
+kill -0 "$pid"
+kill -0 "$pid"
+if grep -q '^NoNewPrivs:[[:space:]]*1' /proc/self/status; then
+ zenity --error --text="Inicie pelo menu do XFCE para validar o desbloqueio."
+ exit 1
+fi
+if DISPLAY=:183 XAUTHORITY="$tmp/auth" "$HOME/.local/bin/bloquear-i3color" -n && kill -0 "$pid" 2>/dev/null; then
+ kill "$pid"
+ wait "$pid" || true
+ trap - EXIT
+ rm -rf "$tmp"
+ xfconf-query -c xfce4-session -p /general/LockCommand -s "$HOME/.local/bin/i3color-seguro"
+ xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Super>l' -s '/usr/bin/xflock4'
+ zenity --info --text="Teste concluído. Super+L e Ctrl+Alt+L usam o i3lock-color. O XFCE continua protegendo a suspensão e a inatividade."
+else
+ zenity --warning --text="Teste interrompido. O bloqueio não foi alterado."
+fi

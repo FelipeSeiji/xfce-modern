@@ -1,0 +1,28 @@
+alt + Tab
+    bspc node -f next.local.window.!hidden
+alt + shift + Tab
+    bspc node -f prev.local.window.!hidden
+alt + F4
+    bspc node -c
+alt + F9
+    bspc node -g hidden=on
+alt + F10
+    janela-bsp toggle
+alt + F11
+    bspc node -t '~fullscreen'
+super + {Left,Right}
+    janela-bsp {left,right}
+super + shift + space
+    bspc node -t '~floating'
+ctrl + alt + {Left,Right,Up,Down}
+    bspc desktop -f {prev,next,prev,next}.local
+ctrl + {F1,F2,F3,F4}
+    bspc desktop -f {1,2,3,4}
+ctrl + alt + shift + {Left,Right}
+    bspc node -d {prev,next}.local --follow
+{super,ctrl + alt} + d
+    janela-bsp desktop
+super + shift + m
+    janela-bsp restore
+alt + space
+    janela-bsp menu

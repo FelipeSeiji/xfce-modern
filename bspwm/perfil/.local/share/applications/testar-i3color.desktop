@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Testar e ativar i3lock-color
+Exec=@HOME@/.local/bin/testar-i3color
+Icon=system-lock-screen
+Categories=Utility;
+Terminal=false

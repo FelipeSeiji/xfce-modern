@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Tecla Windows para o menu
+Exec=@HOME@/.local/bin/xcape -e "Super_L=Control_L|Alt_L|space"
+OnlyShowIn=XFCE;

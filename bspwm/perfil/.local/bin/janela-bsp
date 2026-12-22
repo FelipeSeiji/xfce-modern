@@ -1,0 +1,56 @@
+#!/usr/bin/python3
+import os,sys,json,subprocess as s
+from pathlib import Path
+home=Path.home()
+def b(*args):
+ return s.run([home/'.local/bin/bspc',*map(str,args)],stdout=s.PIPE,text=True).stdout.strip()
+mode=sys.argv[1]
+runtime=Path(os.environ['XDG_RUNTIME_DIR'])
+if mode=='menu':
+ choice=s.run(['zenity','--list','--title=Janela','--column=Ação','Maximizar ou restaurar','Minimizar','Encaixar à esquerda','Encaixar à direita','Fechar'],capture_output=True,text=True)
+ mode={'Maximizar ou restaurar':'toggle','Minimizar':'hide','Encaixar à esquerda':'left','Encaixar à direita':'right','Fechar':'close'}.get(choice.stdout.strip(),'')
+ if not mode:sys.exit()
+if mode=='desktop':
+ f=runtime/('ocultas-'+b('query','-D','-d','focused'))
+ if f.exists():
+  for n in f.read_text().split(): b('node',n,'-g','hidden=off')
+  f.unlink()
+ else:
+  ids=b('query','-N','-d','focused','-n','.window.!hidden')
+  if ids:
+   f.write_text(ids)
+   for n in ids.split():b('node',n,'-g','hidden=on')
+ sys.exit()
+if mode=='restore':
+ ids=b('query','-N','-d','focused','-n','.window.hidden').split()
+ if ids:b('node',ids[-1],'-g','hidden=off','-f')
+ sys.exit()
+n=sys.argv[2] if len(sys.argv)>2 else b('query','-N','-n','focused.window')
+if not n:sys.exit()
+if mode=='close':b('node',n,'-c');sys.exit()
+if mode=='hide':b('node',n,'-g','hidden=on');sys.exit()
+def rect(r):return [r[k] for k in ('x','y','width','height')]
+def current():return rect(json.loads(b('query','-T','-n',n))['client']['floatingRectangle'])
+if not b('query','-N','-n',n+'.floating'):b('node',n,'-t','floating')
+import time
+wid=str(int(n,0))
+def change(action):
+ s.run(['wmctrl','-ir',wid,'-b',action+',maximized_vert,maximized_horz'],check=True)
+if mode=='toggle':
+ change('toggle')
+ sys.exit()
+state=s.getoutput('xprop -id '+wid+' _NET_WM_STATE')
+if '_NET_WM_STATE_MAXIMIZED_' in state:
+ change('remove')
+ if mode=='down':sys.exit()
+ for _ in range(30):
+  time.sleep(.01)
+  if 'INTEGER' not in s.getoutput('xprop -id '+wid+' _FELIPE_BSP_RESTORE'):break
+elif mode=='down':
+ b('node',n,'-g','hidden=on')
+ sys.exit()
+if mode in ('left','right'):
+ x,y,w,h=rect(json.loads(b('query','-T','-m','focused'))['rectangle'])
+ x+=w//2 if mode=='right' else 0
+ s.run(['wmctrl','-ir',wid,'-e',f'0,{x},{y},{w//2},{h}'])
+else:change('add')

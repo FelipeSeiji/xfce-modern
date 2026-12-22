@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Animações de janelas
+Exec=/usr/bin/systemctl --user start janelas-fluidas.service
+OnlyShowIn=XFCE;
+Terminal=false

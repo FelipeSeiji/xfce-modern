@@ -1,0 +1,19 @@
+#!/bin/sh
+export PATH="$HOME/.local/bin:$PATH"
+bspc monitor -d 1 2 3 4
+bspc config border_width 0
+bspc config window_gap 6
+bspc config focused_border_color '#60c5ff'
+bspc config normal_border_color '#363c44'
+bspc config pointer_modifier mod1
+bspc config pointer_action1 move
+bspc config pointer_action3 resize_corner
+bspc config click_to_focus button1
+bspc config ignore_ewmh_focus false
+bspc config honor_size_hints false
+bspc rule -a '*' state=floating
+for app in Xfdesktop Tint2 Rofi; do bspc rule -a "$app" manage=off; done
+bspc wm -o
+"$HOME/.local/bin/bsp-gtk-frame"
+# Reposiciona a barra caso o XFCE já a tenha iniciado antes do Bspwm.
+systemctl --user --no-block try-restart barra-tint2.service
