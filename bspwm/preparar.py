@@ -27,7 +27,7 @@ def build(source, output, *flags):
 for name, target in [('gtk-frame','bsp-gtk-frame'), ('mouse','mouse-bsp'), ('max','max-bsp')]:
     build(f'.config/bspwm/{name}.c', f'.local/bin/{target}', '-lX11',
           *(['-l:libXinerama.so.1'] if name == 'max' else []))
-build('.local/opt/rofi/rolagem.c', '.local/opt/rofi/rolagem.so', '-shared', '-fPIC', '-ldl')
+build('.local/opt/rofi/rolagem.c', '.local/opt/rofi/rolagem.so', '-shared', '-fPIC', '-ldl', '-lXi', '-lX11')
 icons = dest / '.config/tint2/icons'
 icons.mkdir(exist_ok=True)
 theme = Gtk.IconTheme.get_default()
