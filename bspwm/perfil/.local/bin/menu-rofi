@@ -13,7 +13,9 @@ for dir in "${dirs[@]}"; do
   break
  fi
 done
-index=$(LD_PRELOAD="$HOME/.local/opt/rofi/rolagem.so" LD_LIBRARY_PATH="$base/lib/x86_64-linux-gnu" exec "$base/bin/rofi" -no-config -theme "$conf/iniciar.rasi" -dmenu -no-sort -p Buscar -format i -show-icons -icon-theme Mint-Y-Sand -matching fuzzy -me-select-entry '' -me-accept-entry MousePrimary -ml-row-left ScrollLeft -ml-row-right ScrollRight -ml-row-up ScrollUp -ml-row-down ScrollDown -kb-custom-1 Alt+l -kb-custom-2 Alt+q -kb-custom-3 Alt+r -kb-custom-4 Alt+d "$@" < "$cache/lista")
+# Direções da rolagem exclusivas do menu Iniciar.
+scroll=(-ml-row-left ScrollRight -ml-row-right ScrollLeft -ml-row-up ScrollDown -ml-row-down ScrollUp)
+index=$(LD_PRELOAD="$HOME/.local/opt/rofi/rolagem.so" LD_LIBRARY_PATH="$base/lib/x86_64-linux-gnu" exec "$base/bin/rofi" -no-config -theme "$conf/iniciar.rasi" -dmenu -no-sort -p Buscar -format i -show-icons -icon-theme Mint-Y-Sand -matching fuzzy -me-select-entry '' -me-accept-entry MousePrimary "${scroll[@]}" -kb-custom-1 Alt+l -kb-custom-2 Alt+q -kb-custom-3 Alt+r -kb-custom-4 Alt+d "$@" < "$cache/lista")
 code=$?
 case $code in
  0) if [[ "$index" =~ ^[0-9]+$ ]]; then

@@ -7,7 +7,7 @@ Escolha como organizar suas janelas no XFCE em X11.
 
 ## Perfil Bspwm
 
-O **Tint2** aparece ao levar o ponteiro à borda inferior, inclusive com janelas maximizadas. O **Rofi** organiza os aplicativos em ordem alfabética e aceita rolagem horizontal e vertical. O **Picom** alterna os efeitos conforme a fonte de energia. O **i3lock-color** bloqueia a sessão e o LightDM continua responsável pelo login.
+O **Tint2** permanece visível na borda inferior, inclusive com janelas maximizadas. O **Rofi** organiza os aplicativos em ordem alfabética e aceita rolagem horizontal e vertical. O **Picom** alterna os efeitos conforme a fonte de energia. O **i3lock-color** bloqueia a sessão e o LightDM continua responsável pelo login.
 
 | Atalho | Ação |
 | --- | --- |
